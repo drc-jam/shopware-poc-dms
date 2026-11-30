@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import type { VehicleTree } from "@/lib/fitment";
@@ -29,6 +30,7 @@ export function GarageSelector({ tree, garage, active, variant = "header" }: Pro
   const router = useRouter();
   const uid = useId();
   const [open, setOpen] = useState(false);
+  const hydrated = useHydrated();
   const [make, setMake] = useState("");
   const [modelKey, setModelKey] = useState("");
   const [year, setYear] = useState("");
@@ -68,6 +70,7 @@ export function GarageSelector({ tree, garage, active, variant = "header" }: Pro
         <select
           id={`${uid}-make`}
           value={make}
+          disabled={!hydrated}
           onChange={(e) => {
             setMake(e.target.value);
             setModelKey("");
@@ -117,7 +120,7 @@ export function GarageSelector({ tree, garage, active, variant = "header" }: Pro
       </label>
       <button
         type="button"
-        disabled={!year || pending}
+        disabled={!hydrated || !year || pending}
         onClick={add}
         className="self-end rounded-[var(--brand-radius)] bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         data-testid="ymm-add"
@@ -142,6 +145,7 @@ export function GarageSelector({ tree, garage, active, variant = "header" }: Pro
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        disabled={!hydrated}
         aria-expanded={open}
         aria-controls={`${uid}-panel`}
         className="max-w-56 truncate rounded-[var(--brand-radius)] border border-black/15 bg-white px-3 py-2 text-sm"
@@ -208,6 +212,7 @@ export function GarageSelector({ tree, garage, active, variant = "header" }: Pro
 
 /** "Clear" on the fitment bar: stop filtering by the active vehicle (the garage is kept). */
 export function ClearVehicleButton() {
+  const hydrated = useHydrated();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -215,7 +220,7 @@ export function ClearVehicleButton() {
     <>
       <button
         type="button"
-        disabled={pending}
+        disabled={!hydrated || pending}
         onClick={async () => {
           const err = await postGarage({ action: "clear-active" });
           setError(err);

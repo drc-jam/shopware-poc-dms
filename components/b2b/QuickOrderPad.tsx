@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { callBff } from "@/lib/client-bff";
@@ -24,6 +25,7 @@ const blank = (key: number): Row => ({ key, sku: "", qty: "1" });
 /** S7 quick order pad: SKU + quantity rows with live lookup, CSV paste, add to cart or to a shopping list. */
 export function QuickOrderPad({ lists }: { lists: { id: string; name: string }[] }) {
   const cart = useCart();
+  const hydrated = useHydrated();
   const nextKey = useRef(5);
   const [rows, setRows] = useState<Row[]>(() => [0, 1, 2, 3, 4].map(blank));
   const [found, setFound] = useState<Record<string, Found | null>>({});
@@ -181,7 +183,7 @@ export function QuickOrderPad({ lists }: { lists: { id: string; name: string }[]
             })}
           </tbody>
         </table>
-        <button type="button" onClick={addRow} className="text-sm text-primary underline" data-testid="qo-add-row">Add row</button>
+        <button type="button" onClick={addRow} disabled={!hydrated} className="text-sm text-primary underline" data-testid="qo-add-row">Add row</button>
       </section>
 
       <aside className="space-y-4">
@@ -196,7 +198,7 @@ export function QuickOrderPad({ lists }: { lists: { id: string; name: string }[]
             className="w-full rounded border border-black/20 px-2 py-1 font-mono text-sm"
             data-testid="qo-csv"
           />
-          <button type="button" onClick={loadCsv} className="rounded-[var(--brand-radius)] border border-black/20 px-3 py-1.5 text-sm" data-testid="qo-csv-load">
+          <button type="button" onClick={loadCsv} disabled={!hydrated} className="rounded-[var(--brand-radius)] border border-black/20 px-3 py-1.5 text-sm" data-testid="qo-csv-load">
             Load rows
           </button>
         </section>
@@ -210,7 +212,7 @@ export function QuickOrderPad({ lists }: { lists: { id: string; name: string }[]
           <button
             type="button"
             onClick={addToCart}
-            disabled={busy || cart.busy || pendingRows > 0}
+            disabled={!hydrated || busy || cart.busy || pendingRows > 0}
             className="w-full rounded-[var(--brand-radius)] bg-accent px-4 py-2 font-semibold text-white disabled:opacity-50"
             data-testid="qo-add-to-cart"
           >
@@ -221,7 +223,7 @@ export function QuickOrderPad({ lists }: { lists: { id: string; name: string }[]
               <select value={listId} onChange={(e) => setListId(e.target.value)} aria-label="Shopping list" className="min-w-0 flex-1 rounded border border-black/20 px-2 py-1 text-sm" data-testid="qo-list">
                 {lists.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
-              <button type="button" onClick={addToList} disabled={busy || pendingRows > 0} className="rounded-[var(--brand-radius)] border border-black/20 px-3 py-1 text-sm disabled:opacity-50" data-testid="qo-add-to-list">
+              <button type="button" onClick={addToList} disabled={!hydrated || busy || pendingRows > 0} className="rounded-[var(--brand-radius)] border border-black/20 px-3 py-1 text-sm disabled:opacity-50" data-testid="qo-add-to-list">
                 Add to list
               </button>
             </div>

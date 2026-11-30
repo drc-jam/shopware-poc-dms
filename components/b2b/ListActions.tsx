@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { callBff } from "@/lib/client-bff";
+import { useHydrated } from "@/lib/use-hydrated";
 
 function useAction() {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -23,7 +25,8 @@ function useAction() {
     else startTransition(() => router.refresh());
     return true;
   };
-  return { busy, error, run, router };
+  // "Not hydrated yet" counts as busy, so every action button below starts disabled (lib/use-hydrated.ts).
+  return { busy: busy || !hydrated, error, run, router };
 }
 
 export function CreateListForm() {

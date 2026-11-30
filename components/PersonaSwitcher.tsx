@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { PERSONAS, type ActivePersona } from "@/lib/personas";
@@ -15,6 +16,7 @@ interface Props {
 
 /** One-click persona switcher (DEV_GUIDE §9.3). Logs in server-side with env credentials. */
 export function PersonaSwitcher({ persona, displayName, company, warning }: Props) {
+  const hydrated = useHydrated();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<ActivePersona | "reset" | null>(null);
@@ -58,7 +60,7 @@ export function PersonaSwitcher({ persona, displayName, company, warning }: Prop
               key={key}
               type="button"
               aria-pressed={active}
-              disabled={pending || busy !== null}
+              disabled={!hydrated || pending || busy !== null}
               onClick={() => !active && post({ action: "switch", key }, key)}
               title={PERSONAS[key].description}
               data-testid={`persona-${key}`}
@@ -73,7 +75,7 @@ export function PersonaSwitcher({ persona, displayName, company, warning }: Prop
         <button
           type="button"
           onClick={() => confirm("Reset the demo? This clears every persona's cart and the garage.") && post({ action: "reset" }, "reset")}
-          disabled={pending || busy !== null}
+          disabled={!hydrated || pending || busy !== null}
           className="border-l border-black/15 bg-white px-2 py-1 text-xs text-black/60 hover:bg-surface"
           data-testid="persona-reset"
           title="Clear all persona carts and the garage, then re-login"
