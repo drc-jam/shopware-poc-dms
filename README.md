@@ -41,7 +41,17 @@ No repository secrets are needed. Checks against the real instance (`seed:verify
 | 5 · Fitment | **Done (against mock)** | S6 e2e green: YMM selector (header + home hero), My Garage (3 vehicles, cookies validated against the index), PLP/search filtered to fitting + universal parts, PDP badge + fitment table. The real Store API honors the `id` filter (probe: Shocks 40 → 10 for a 1980 Malibu, matching the index) |
 | 6 · B2B buying | **Done** | S7–S10 + no-order negative tests green against the mock **and the real Evolve instance** (full suite 47/47 both ways, 2026-11-24): quick order (row errors, CSV paste, add to cart / list), shopping lists (seeded list → 6 cart lines; create / add from PDP / remove / delete), company view (Admin only; Shopware enforces `employee.read` too), approvals (Junior submits, Admin approves / declines; pending IDs tracked in a cookie per D3; never an order) |
 | 7 · Tour and polish | **Done** | `/tour` runs S1–S10 with one click per step (persona switch + cart / vehicle staging + deep link) and a presenter bar with the expected result and Next. Planned 14 of 15 min. The full tour passes e2e on desktop and tablet (810×1080, touch) against the mock and the real instance (suite 53/53 both). Loading, error and not-found states; responsive header (phone / tablet / desktop); screenshots in [`docs/tour/`](docs/tour/) |
-| 8 · Deploy | Not started | |
+| 8 · Deploy | **Done** | Production: https://shopware-poc-dms.vercel.app (Vercel, functions in `fra1`). 2026-11-30: e2e 53/53 against production (S1–S10, negative tests, desktop + tablet tour); `seed:verify` 16/16; 0 orders. First production run found lost pre-hydration clicks (3 persona tests); fixed in #4 by disabling buttons until hydrated |
+
+### Definition of done (CLAUDE.md), checked 2026-11-30
+
+| Criterion | Result |
+| --- | --- |
+| `fixture:validate` green | Passed on `main` |
+| `seed:verify` green | 16/16 against the Evolve instance |
+| `e2e` (S1–S10 + negative tests) green against the production URL | 53/53 against https://shopware-poc-dms.vercel.app |
+| Tour runs in ≤ 15 minutes | Planned 14 of 15 min in `data/tour.json`; the automated tour clicks through all 10 steps in about 26 s on desktop and tablet. Talk time needs one human rehearsal |
+| No placed orders in the Shopware Admin | 0 orders (checked by `seed:verify`) |
 
 ### Open items and deviations from the guide
 
