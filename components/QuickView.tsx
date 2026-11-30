@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ProductSummary } from "@/lib/pricing";
@@ -12,6 +13,7 @@ export function QuickView({ product }: { product: ProductSummary }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState(false);
+  const hydrated = useHydrated();
   // Mount the dialog only while open: keeps 24-card listings light and avoids duplicate controls in the DOM.
   useEffect(() => {
     if (open) ref.current?.showModal();
@@ -21,6 +23,7 @@ export function QuickView({ product }: { product: ProductSummary }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        disabled={!hydrated}
         className="rounded-[var(--brand-radius)] border border-black/15 px-3 py-1.5 text-sm hover:bg-surface"
         data-testid="quick-view-open"
       >

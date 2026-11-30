@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { useState } from "react";
 import { money, type Tier } from "@/lib/pricing";
 import { useCart } from "./CartProvider";
@@ -18,6 +19,7 @@ interface Props {
 export function AddToCart({ productId, available = true, stepper = false, tiers = [], onQtyChange, compact = false }: Props) {
   const { add, busy, error } = useCart();
   const [qty, setQty] = useState(1);
+  const hydrated = useHydrated();
   const [lastError, setLastError] = useState(false);
 
   const set = (q: number) => {
@@ -33,7 +35,7 @@ export function AddToCart({ productId, available = true, stepper = false, tiers 
       <div className="flex items-stretch gap-2">
         {stepper && (
           <div className="flex items-stretch rounded-[var(--brand-radius)] border border-black/20">
-            <button type="button" aria-label="Decrease quantity" className="px-3 text-lg" onClick={() => set(qty - 1)} disabled={qty <= 1}>
+            <button type="button" aria-label="Decrease quantity" className="px-3 text-lg" onClick={() => set(qty - 1)} disabled={!hydrated || qty <= 1}>
               −
             </button>
             <label className="sr-only" htmlFor={`qty-${productId}`}>Quantity</label>
@@ -45,14 +47,14 @@ export function AddToCart({ productId, available = true, stepper = false, tiers 
               onChange={(e) => set(Number(e.target.value.replace(/\D/g, "")))}
               className="w-14 border-x border-black/20 text-center tabular-nums"
             />
-            <button type="button" aria-label="Increase quantity" className="px-3 text-lg" onClick={() => set(qty + 1)}>
+            <button type="button" aria-label="Increase quantity" className="px-3 text-lg" onClick={() => set(qty + 1)} disabled={!hydrated}>
               +
             </button>
           </div>
         )}
         <button
           type="button"
-          disabled={!available || busy}
+          disabled={!hydrated || !available || busy}
           onClick={async () => setLastError(!(await add(productId, qty)))}
           data-testid="add-to-cart"
           className={`flex-1 rounded-[var(--brand-radius)] bg-accent font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 ${

@@ -1,10 +1,12 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 /** One click per tour step: switch persona, stage the scene, open the deep link (POST /api/tour). */
 export function TourRunButton({ step, run = 0, label, variant = "primary", testId }: { step: string; run?: number; label: string; variant?: "primary" | "secondary" | "bar"; testId?: string }) {
+  const hydrated = useHydrated();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +20,7 @@ export function TourRunButton({ step, run = 0, label, variant = "primary", testI
     <span className="inline-flex flex-col gap-1">
       <button
         type="button"
-        disabled={busy}
+        disabled={!hydrated || busy}
         className={`${cls} disabled:cursor-wait disabled:opacity-60`}
         data-testid={testId ?? `tour-run-${step}-${run}`}
         onClick={async () => {
@@ -50,11 +52,13 @@ export function TourRunButton({ step, run = 0, label, variant = "primary", testI
 }
 
 export function TourExitButton() {
+  const hydrated = useHydrated();
   const router = useRouter();
   return (
     <button
       type="button"
       className="text-sm text-white/80 underline"
+      disabled={!hydrated}
       data-testid="tour-exit"
       onClick={async () => {
         await fetch("/api/tour", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "exit" }) });
